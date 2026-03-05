@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>员工建议工单系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; }
+        
+        .login-page {
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .login-box {
+            background: white; padding: 40px; border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3); width: 100%; max-width: 400px;
+        }
+        
+        .login-box h1 { text-align: center; margin-bottom: 30px; color: #333; }
+        
+        .form-group { margin-bottom: 20px; }
+        
+        .form-group label { display: block; margin-bottom: 8px; color: #555; font-weight: 500; }
+        
+        .form-group input {
+            width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px;
+            font-size: 16px; transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus { outline: none; border-color: #667eea; }
+        
+        .btn {
+            width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover { transform: translateY(-2px); }
+        
+        .container {
+            max-width: 1200px; margin: 0 auto; padding: 20px;
+        }
+        
+        .header {
+            background: white; padding: 20px; border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        
+        .header h1 { color: #333; font-size: 24px; }
+        
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        
+        .nav-tabs {
+            display: flex; gap: 10px; margin-bottom: 20px;
+            background: white; padding: 10px; border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .nav-tab {
+            padding: 10px 20px; border: none; background: transparent;
+            cursor: pointer; border-radius: 8px; font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .nav-tab.active { background: #667eea; color: white; }
+        
+        .card {
+            background: white; padding: 24px; border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;
+        }
+        
+        .ticket-form textarea {
+            width: 100%; min-height: 120px; padding: 12px;
+            border: 2px solid #e0e0e0; border-radius: 8px; resize: vertical;
+            font-size: 14px; margin-bottom: 15px;
+        }
+        
+        .ticket-list { display: grid; gap: 15px; }
+        
+        .ticket-item {
+            background: #f8f9fa; padding: 20px; border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .ticket-header {
+            display: flex; justify-content: space-between; align-items: start;
+            margin-bottom: 10px;
+        }
+        
+        .ticket-title { font-weight: 600; color: #333; font-size: 16px; }
+        
+        .ticket-status {
+            padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+        }
+        
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .status-scheduled { background: #cce5ff; color: #004085; }
+        
+        .ticket-content { color: #666; line-height: 1.6; margin-bottom: 10px; }
+        
+        .ticket-meta {
+            display: flex; justify-content: space-between; font-size: 13px; color: #999;
+        }
+        
+        .admin-actions {
+            display: flex; gap: 10px; margin-top: 15px; padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .btn-small {
+            padding: 8px 16px; border: none; border-radius: 6px;
+            cursor: pointer; font-size: 13px; transition: all 0.2s;
+        }
+        
+        .btn-approve { background: #28a745; color: white; }
+        .btn-reject { background: #dc3545; color: white; }
+        .btn-schedule { background: #007bff; color: white; }
+        
+        .hidden { display: none !important; }
+        
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px; margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white; padding: 20px; border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center;
+        }
+        
+        .stat-number { font-size: 32px; font-weight: bold; color: #667eea; }
+        
+        .stat-label { color: #666; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="loginPage" class="login-page">
+        <div class="login-box">
+            <h1>🔧 员工建议工单系统</h1>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>手机号</label>
+                    <input type="tel" id="phone" placeholder="请输入手机号" required maxlength="11">
+                </div>
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" id="name" placeholder="请输入姓名" required>
+                </div>
+                <div class="form-group">
+                    <label>部门</label>
+                    <input type="text" id="department" placeholder="请输入部门" required>
+                </div>
+                <button type="submit" class="btn">登录</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 主应用页面 -->
+    <div id="appPage" class="hidden">
+        <div class="container">
+            <div class="header">
+                <h1>🔧 员工建议工单系统</h1>
+                <div class="user-info">
+                    <span id="userName"></span>
+                    <button class="btn-small" onclick="logout()">退出</button>
+                </div>
+            </div>
+
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab('submit')">提交建议</button>
+                <button class="nav-tab" onclick="switchTab('myTickets')">我的工单</button>
+                <button class="nav-tab" onclick="switchTab('examples')">优秀案例</button>
+                <button class="nav-tab admin-only hidden" onclick="switchTab('admin')">后台管理</button>
+            </div>
+
+            <!-- 提交建议 -->
+            <div id="submitTab" class="tab-content">
+                <div class="card">
+                    <h3 style="margin-bottom: 15px;">📝 提交您的建议</h3>
+                    <form id="ticketForm">
+                        <div class="form-group">
+                            <label>建议标题</label>
+                            <input type="text" id="ticketTitle" placeholder="简短描述您的建议" required style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                        </div>
+                        <div class="form-group">
+                            <label>详细描述</label>
+                            <textarea id="ticketContent" placeholder="请详细描述您的建议，包括背景、问题和期望的解决方案..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>建议类型</label>
+                            <select id="ticketType" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                <option value="improvement">流程优化</option>
+                                <option value="feature">功能建议</option>
+                                <option value="bug">问题反馈</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn">提交建议</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 我的工单 -->
+            <div id="myTicketsTab" class="tab-content hidden">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="myTotal">0</div>
+                        <div class="stat-label">我的建议</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="myPending">0</div>
+                        <div class="stat-label">待处理</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="myApproved">0</div>
+                        <div class="stat-label">已采纳</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 15px;">📋 我的工单列表</h3>
+                    <div id="myTicketList" class="ticket-list"></div>
+                </div>
+            </div>
+
+            <!-- 优秀案例 -->
+            <div id="examplesTab" class="tab-content hidden">
+                <div class="card">
+                    <h3 style="margin-bottom: 15px;">🏆 优秀建议案例</h3>
+                    <div id="examplesList" class="ticket-list"></div>
+                </div>
+            </div>
+
+            <!-- 后台管理 -->
+            <div id="adminTab" class="tab-content hidden">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalTickets">0</div>
+                        <div class="stat-label">总工单数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="pendingTickets">0</div>
+                        <div class="stat-label">待处理</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="approvedTickets">0</div>
+                        <div class="stat-label">已采纳</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="implementedTickets">0</div>
+                        <div class="stat-label">已实施</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 15px;">📊 工单管理</h3>
+                    <div id="adminTicketList" class="ticket-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储（使用 localStorage 模拟后端）
+        const DB = {
+            users: JSON.parse(localStorage.getItem('users') || '[]'),
+            tickets: JSON.parse(localStorage.getItem('tickets') || '[]'),
+            
+            save() {
+                localStorage.setItem('users', JSON.stringify(this.users));
+                localStorage.setItem('tickets', JSON.stringify(this.tickets));
+            },
+            
+            addUser(user) {
+                this.users.push(user);
+                this.save();
+            },
+            
+            addTicket(ticket) {
+                this.tickets.push(ticket);
+                this.save();
+            },
+            
+            updateTicket(id, updates) {
+                const ticket = this.tickets.find(t => t.id === id);
+                if (ticket) {
+                    Object.assign(ticket, updates);
+                    this.save();
+                }
+            }
+        };
+
+        // 当前用户
+        let currentUser = null;
+
+        // 初始化示例数据
+        function initDemoData() {
+            if (DB.tickets.length === 0) {
+                // 添加示例优秀案例
+                DB.tickets.push(
+                    {
+                        id: '1',
+                        title: '优化报销流程，引入电子发票自动识别',
+                        content: '建议引入OCR技术自动识别电子发票信息，减少人工录入错误，提高报销效率。预计可节省50%的报销处理时间。',
+                        type: 'improvement',
+                        status: 'approved',
+                        author: { name: '张三', department: '财务部' },
+                        createdAt: '2026-03-01',
+                        adminComment: '非常好的建议！技术部门评估后认为可行，已纳入Q2开发计划。'
+                    },
+                    {
+                        id: '2',
+                        title: '设立员工休息区，提供咖啡和茶点',
+                        content: '建议在办公区设立舒适的休息区，配备咖啡机、茶具和小食，让员工在工作间隙能够放松身心。',
+                        type: 'feature',
+                        status: 'implemented',
+                        author: { name: '李四', department: '人事部' },
+                        createdAt: '2026-02-15',
+                        adminComment: '已实施！休息区已于3月1日正式开放，受到大家一致好评。'
+                    }
+                );
+                DB.save();
+            }
+        }
+
+        // 登录
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const phone = document.getElementById('phone').value;
+            const name = document.getElementById('name').value;
+            const department = document.getElementById('department').value;
+            
+            // 检查是否已存在
+            let user = DB.users.find(u => u.phone === phone);
+            if (!user) {
+                user = { phone, name, department, isAdmin: phone === '13800138000' };
+                DB.addUser(user);
+            }
+            
+            currentUser = user;
+            
+            // 显示主页面
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('appPage').classList.remove('hidden');
+            document.getElementById('userName').textContent = `${name} (${department})`;
+            
+            // 如果是管理员，显示管理按钮
+            if (user.isAdmin) {
+                document.querySelector('.admin-only').classList.remove('hidden');
+            }
+            
+            initDemoData();
+            updateStats();
+        });
+
+        // 退出
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('appPage').classList.add('hidden');
+            document.getElementById('loginForm').reset();
+        }
+
+        // 切换标签
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tab + 'Tab').classList.remove('hidden');
+            event.target.classList.add('active');
+            
+            if (tab === 'myTickets') {
+                renderMyTickets();
+            } else if (tab === 'examples') {
+                renderExamples();
+            } else if (tab === 'admin') {
+                renderAdminTickets();
+            }
+        }
+
+        // 提交工单
+        document.getElementById('ticketForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const ticket = {
+                id: Date.now().toString(),
+                title: document.getElementById('ticketTitle').value,
+                content: document.getElementById('ticketContent').value,
+                type: document.getElementById('ticketType').value,
+                status: 'pending',
+                author: { name: currentUser.name, department: currentUser.department },
+                createdAt: new Date().toISOString().split('T')[0],
+                adminComment: ''
+            };
+            
+            DB.addTicket(ticket);
+            alert('✅ 建议提交成功！我们会尽快处理。');
+            this.reset();
+            updateStats();
+        });
+
+        // 渲染我的工单
+        function renderMyTickets() {
+            const myTickets = DB.tickets.filter(t => t.author.name === currentUser.name);
+            const container = document.getElementById('myTicketList');
+            
+            document.getElementById('myTotal').textContent = myTickets.length;
+            document.getElementById('myPending').textContent = myTickets.filter(t => t.status === 'pending').length;
+            document.getElementById('myApproved').textContent = myTickets.filter(t => t.status === 'approved' || t.status === 'implemented').length;
+            
+            container.innerHTML = myTickets.length === 0 
+                ? '<p style="text-align: center; color: #999;">暂无工单</p>'
+                : myTickets.map(t => renderTicketItem(t)).join('');
+        }
+
+        // 渲染优秀案例
+        function renderExamples() {
+            const examples = DB.tickets.filter(t => t.status === 'approved' || t.status === 'implemented');
+            const container = document.getElementById('examplesList');
+            
+            container.innerHTML = examples.length === 0
+                ? '<p style="text-align: center; color: #999;">暂无优秀案例</p>'
+                : examples.map(t => renderTicketItem(t, true)).join('');
+        }
+
+        // 渲染管理列表
+        function renderAdminTickets() {
+            const container = document.getElementById('adminTicketList');
+            
+            document.getElementById('totalTickets').textContent = DB.tickets.length;
+            document.getElementById('pendingTickets').textContent = DB.tickets.filter(t => t.status === 'pending').length;
+            document.getElementById('approvedTickets').textContent = DB.tickets.filter(t => t.status === 'approved').length;
+            document.getElementById('implementedTickets').textContent = DB.tickets.filter(t => t.status === 'implemented').length;
+            
+            container.innerHTML = DB.tickets.length === 0
+                ? '<p style="text-align: center; color: #999;">暂无工单</p>'
+                : DB.tickets.map(t => renderTicketItem(t, false, true)).join('');
+        }
+
+        // 渲染单个工单
+        function renderTicketItem(ticket, isExample = false, isAdmin = false) {
+            const statusClass = `status-${ticket.status}`;
+            const statusText = {
+                'pending': '待处理',
+                'approved': '已采纳',
+                'rejected': '已拒绝',
+                'scheduled': '已排期',
+                'implemented': '已实施'
+            }[ticket.status];
+            
+            let adminActions = '';
+            if (isAdmin && ticket.status === 'pending') {
+                adminActions = `
+                    <div class="admin-actions">
+                        <button class="btn-small btn-approve" onclick="updateTicket('${ticket.id}', 'approved')">✓ 采纳</button>
+                        <button class="btn-small btn-reject" onclick="updateTicket('${ticket.id}', 'rejected')">✗ 拒绝</button>
+                        <button class="btn-small btn-schedule" onclick="updateTicket('${ticket.id}', 'scheduled')">📅 排期</button>
+                    </div>
+                `;
+            }
+            
+            let adminComment = '';
+            if (ticket.adminComment) {
+                adminComment = `<div style="margin-top: 10px; padding: 10px; background: #e8f4f8; border-radius: 6px; font-size: 13px; color: #0066cc;"><strong>管理员回复：</strong>${ticket.adminComment}</div>`;
+            }
+            
+            return `
+                <div class="ticket-item">
+                    <div class="ticket-header">
+                        <div class="ticket-title">${ticket.title}</div>
+                        <span class="ticket-status ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="ticket-content">${ticket.content}</div>
+                    <div class="ticket-meta">
+                        <span>👤 ${ticket.author.name} · ${ticket.author.department}</span>
+                        <span>📅 ${ticket.createdAt}</span>
+                    </div>
+                    ${adminComment}
+                    ${adminActions}
+                </div>
+            `;
+        }
+
+        // 更新工单状态
+        function updateTicket(id, status) {
+            const comment = prompt('请输入处理意见（可选）：');
+            DB.updateTicket(id, { 
+                status, 
+                adminComment: comment || '' 
+            });
+            renderAdminTickets();
+            updateStats();
+            alert('✅ 处理成功！');
+        }
+
+        // 更新统计
+        function updateStats() {
+            // 统计会自动在渲染时更新
+        }
+
+        // 初始化
+        initDemoData();
+    </script>
+</body>
+</html>
